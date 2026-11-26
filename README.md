@@ -14,6 +14,18 @@ java -jar sistema-triaje-1.0.0-app.jar
 
 En Windows también se puede abrir con doble clic si los archivos `.jar` están asociados a un Java compatible. El ejecutable incluye sus dependencias.
 
+## Compilar desde el código fuente
+
+Con **JDK 22 o posterior** y **Maven 3.9 o posterior**, ejecuta estos comandos en la raíz del repositorio.
+
+```sh
+mvn verify
+java -jar target/sistema-triaje-1.0.0-app.jar
+```
+
+Maven compila el proyecto, ejecuta las pruebas y genera el JAR con sus dependencias. En Windows también puedes ejecutar `Ejecutar-Triaje.cmd` después de compilar.
+
+
 ## Datos de demostración
 
 En el primer arranque se carga el catálogo de motivos. La cola y el historial se guardan en `~/.sistema-triaje/triaje.sqlite`. Usa datos ficticios para la práctica. Puedes crear una base independiente con este comando.
