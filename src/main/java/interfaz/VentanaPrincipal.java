@@ -10,16 +10,18 @@ import javax.swing.*;
 import static interfaz.TemaVisual.*;
 
 public final class VentanaPrincipal extends JFrame {
-    private enum Seccion { ADMISION, COLA, PACIENTES, ATENCION }
+    private enum Seccion { MONITOREO, ADMISION, COLA, PUESTOS, PACIENTES, SIMULADOR, ATENCION }
 
     private final CardLayout tarjetas = new CardLayout();
     private final JPanel contenido = new JPanel(tarjetas);
     private final Map<Seccion, JButton> navegacion = new EnumMap<>(Seccion.class);
     private final JLabel cantidad = insignia("0", Color.WHITE, Color.decode("#284655"), Color.decode("#284655"));
     private Runnable actualizarCola = () -> {};
+    private Runnable actualizarPuestos = () -> {};
     private AtencionPaciente atencion;
 
-    public VentanaPrincipal(PanelIngresarPaciente ingreso, ListaPacientes cola, BuscarPacientes busqueda) {
+    public VentanaPrincipal(Monitoreo monitoreo, PanelIngresarPaciente ingreso, ListaPacientes cola, PuestosAtencion puestos,
+                           BuscarPacientes busqueda, Simulador simulador) {
         super("Sistema de Triaje Médico");
         setSize(1280, 760);
         setMinimumSize(new Dimension(960, 620));
@@ -27,12 +29,16 @@ public final class VentanaPrincipal extends JFrame {
         setLocationRelativeTo(null);
 
         add(menu(), BorderLayout.WEST);
+        contenido.add(monitoreo, Seccion.MONITOREO.name());
         contenido.add(ingreso, Seccion.ADMISION.name());
         contenido.add(cola, Seccion.COLA.name());
+        contenido.add(puestos, Seccion.PUESTOS.name());
         contenido.add(busqueda, Seccion.PACIENTES.name());
+        contenido.add(simulador, Seccion.SIMULADOR.name());
         add(contenido, BorderLayout.CENTER);
         cola.alIrAdmision(() -> mostrar(Seccion.ADMISION));
         ingreso.alVerCola(this::mostrarTablaPacientes);
+        ingreso.alVerPuestos(this::mostrarPuestos);
         mostrar(Seccion.ADMISION);
     }
 
@@ -54,9 +60,12 @@ public final class VentanaPrincipal extends JFrame {
         emergencia.setBorder(margen(0, 19, 8, 0));
         opciones.add(emergencia);
 
+        agregarOpcion(opciones, "Monitoreo", "info", Seccion.MONITOREO);
         agregarOpcion(opciones, "Admisión", "clipboard-plus", Seccion.ADMISION);
         agregarOpcion(opciones, "Cola de espera", "list-ordered", Seccion.COLA);
+        agregarOpcion(opciones, "Atenciones", "stethoscope", Seccion.PUESTOS);
         agregarOpcion(opciones, "Pacientes", "users-round", Seccion.PACIENTES);
+        agregarOpcion(opciones, "Simulador", "list-plus", Seccion.SIMULADOR);
         lateral.add(opciones, BorderLayout.NORTH);
 
         JButton salir = opcion("Salir");
@@ -75,6 +84,7 @@ public final class VentanaPrincipal extends JFrame {
         boton.putClientProperty("triaje.icono", icono);
         boton.addActionListener(e -> {
             if (seccion == Seccion.COLA) mostrarTablaPacientes();
+            else if (seccion == Seccion.PUESTOS) mostrarPuestos();
             else mostrar(seccion);
         });
         if (seccion == Seccion.COLA) {
@@ -137,9 +147,17 @@ public final class VentanaPrincipal extends JFrame {
     public void mostrarAtencion(AtencionPaciente panel) {
         if (atencion != null) contenido.remove(atencion);
         atencion = panel;
-        panel.alRetroceder(this::mostrarTablaPacientes);
         contenido.add(panel, Seccion.ATENCION.name());
         mostrar(Seccion.ATENCION);
+    }
+
+    public void alMostrarPuestos(Runnable actualizar) {
+        actualizarPuestos = actualizar;
+    }
+
+    public void mostrarPuestos() {
+        mostrar(Seccion.PUESTOS);
+        actualizarPuestos.run();
     }
 
     public void mostrarTablaPacientes() {
@@ -149,7 +167,7 @@ public final class VentanaPrincipal extends JFrame {
 
     private void mostrar(Seccion seccion) {
         tarjetas.show(contenido, seccion.name());
-        Seccion activa = seccion == Seccion.ATENCION ? Seccion.COLA : seccion;
+        Seccion activa = seccion == Seccion.ATENCION ? Seccion.PUESTOS : seccion;
         navegacion.forEach((clave, boton) -> aplicarEstado(boton, clave == activa));
         if (seccion != Seccion.ATENCION && atencion != null) {
             contenido.remove(atencion);

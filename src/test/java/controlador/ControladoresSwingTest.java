@@ -49,7 +49,7 @@ class ControladoresSwingTest {
         var eventos = new EventosTriaje();
         var triaje = new ServicioTriaje(pacientes, new TriajeSQLite(base), new ColaAtencionTreap(PrioridadTriaje.POR_URGENCIA),
                 eventos, reloj);
-        var servicioPacientes = new ServicioPacientes(pacientes, atenciones);
+        var servicioPacientes = new ServicioPacientes(pacientes, atenciones, new TriajeSQLite(base));
         var servicioAtencion = new ServicioAtencion(atenciones, eventos, reloj);
         var motivos = triaje.motivos();
         var enEdt = new AtomicBoolean(true);
@@ -94,7 +94,7 @@ class ControladoresSwingTest {
                 .filter(JLabel.class::isInstance).map(JLabel.class::cast)
                 .anyMatch(etiqueta -> etiqueta.getText().contains("todavía no tiene un historial"))));
 
-        servicioAtencion.finalizar(servicioAtencion.abrir(episodio), "Caso ficticio", "Receta ficticia");
+        servicioAtencion.finalizar(servicioAtencion.asignar(1, episodio.id()), "Caso ficticio", "Receta ficticia");
         esperar(() -> enEdt(() -> vistas.tabla.getRowCount() == 0 && componentes(vistas.busqueda)
                 .filter(JTable.class::isInstance).map(JTable.class::cast)
                 .anyMatch(historial -> "Receta ficticia".equals(historial.getValueAt(0, 3)))));

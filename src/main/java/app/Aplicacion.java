@@ -1,14 +1,19 @@
 package app;
 
 import controlador.AtencionController;
+import controlador.MonitoreoController;
 import controlador.PacienteController;
+import controlador.SimuladorController;
 import controlador.TriajeController;
 import excepciones.PersistenciaException;
 import interfaz.BuscarPacientes;
 import interfaz.Dialogos;
 import interfaz.ListaPacientes;
+import interfaz.Monitoreo;
 import interfaz.PanelIngresarPaciente;
 import interfaz.PantallaBienvenida;
+import interfaz.PuestosAtencion;
+import interfaz.Simulador;
 import interfaz.TemaVisual;
 import interfaz.VentanaPrincipal;
 import java.nio.file.InvalidPathException;
@@ -26,6 +31,7 @@ import servicio.EventosTriaje;
 import servicio.PrioridadTriaje;
 import servicio.ServicioAtencion;
 import servicio.ServicioPacientes;
+import servicio.ServicioSimulacion;
 import servicio.ServicioTriaje;
 
 public final class Aplicacion {
@@ -42,8 +48,9 @@ public final class Aplicacion {
             var atenciones = new AtencionesSQLite(base);
             var eventos = new EventosTriaje();
             var reloj = Clock.systemDefaultZone();
-            var servicioPacientes = new ServicioPacientes(pacientes, atenciones);
-            var servicioTriaje = new ServicioTriaje(pacientes, new TriajeSQLite(base),
+            var datosTriaje = new TriajeSQLite(base);
+            var servicioPacientes = new ServicioPacientes(pacientes, atenciones, datosTriaje);
+            var servicioTriaje = new ServicioTriaje(pacientes, datosTriaje,
                     new ColaAtencionTreap(PrioridadTriaje.POR_URGENCIA), eventos, reloj);
             var servicioAtencion = new ServicioAtencion(atenciones, eventos, reloj);
             var motivos = servicioTriaje.motivos();
@@ -54,11 +61,16 @@ public final class Aplicacion {
                     var ingreso = new PanelIngresarPaciente(motivos);
                     var lista = new ListaPacientes();
                     var busqueda = new BuscarPacientes();
-                    var ventana = new VentanaPrincipal(ingreso, lista, busqueda);
+                    var monitoreo = new Monitoreo();
+                    var puestos = new PuestosAtencion();
+                    var simulador = new Simulador();
+                    var ventana = new VentanaPrincipal(monitoreo, ingreso, lista, puestos, busqueda, simulador);
+                    new SimuladorController(new ServicioSimulacion(motivos), simulador);
+                    new MonitoreoController(servicioTriaje, eventos, monitoreo);
                     new PacienteController(servicioPacientes, servicioTriaje, eventos, ingreso, busqueda);
-                    var controladorAtencion = new AtencionController(servicioAtencion, ventana);
+                    var controladorAtencion = new AtencionController(servicioAtencion, servicioTriaje, eventos, ventana, puestos);
                     var controladorTriaje = new TriajeController(servicioTriaje, eventos, lista,
-                            controladorAtencion::mostrar, ventana::mostrarCantidadEnCola);
+                            controladorAtencion::asignarDesdeCola, ventana::mostrarCantidadEnCola);
                     ventana.alMostrarCola(controladorTriaje::actualizar);
                     ventana.setVisible(true);
                     controladorTriaje.actualizar();
