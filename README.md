@@ -2,6 +2,8 @@
 
 Simulación académica de escritorio para el curso de Tecnología de Objetos. Permite registrar y buscar pacientes por DNI, priorizar su atención en una cola, guardar la atención y consultar el historial. Usa Java Swing para la interfaz y SQLite para conservar los datos entre sesiones.
 
+La Parte 2 incorpora reevaluación y monitoreo, varios puestos de atención, simulación de demanda y expediente clínico con exportación PDF. El informe explica cómo demostrar cada mejora y documenta las pruebas. [Informe de la Parte 2](INFORME_PARTE_2.md)
+
 ## Ejecutar la aplicación
 
 1. Comprueba que tienes **Java 22 o posterior** con `java -version`.
