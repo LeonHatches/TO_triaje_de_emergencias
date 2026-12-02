@@ -169,11 +169,11 @@ Las llegadas se guardan en el conjunto de pendientes. El Treap se construye en l
 
 **Anterior.** La tabla de demanda masiva muestra, entre otros valores, 45,7 min de media y 111,0 de máximo en A y 106,0 de máximo en B. El gráfico muestra las dos curvas de la versión base.
 
-**Reemplazos exactos.** Sustituye la captura izquierda por [la tabla actual](../outputs/triaje-aging/tabla-simulador.png) y la derecha por [el gráfico actual](../outputs/triaje-aging/grafico-simulador.png). Conservan la configuración de la diapositiva. La tabla completa se transcribe en el apartado **Simulador**.
+**Reemplazos exactos.** Sustituye la captura izquierda por [la tabla actual](docs/aging/tabla-simulador.png) y la derecha por [el gráfico actual](docs/aging/grafico-simulador.png). Conservan la configuración de la diapositiva. La tabla completa se transcribe en el apartado **Simulador**.
 
-![Tabla real del simulador con Aging](../outputs/triaje-aging/tabla-simulador.png)
+![Tabla real del simulador con Aging](docs/aging/tabla-simulador.png)
 
-![Curvas reales del simulador con Aging](../outputs/triaje-aging/grafico-simulador.png)
+![Curvas reales del simulador con Aging](docs/aging/grafico-simulador.png)
 
 Las mediciones de espera y ambas trayectorias corresponden a un orden distinto dentro de cada nivel.
 
